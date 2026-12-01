@@ -14,6 +14,9 @@ on:
         default: false
       s3_bucket_name:
         type: 'string'
+      cloudfront_distribution_id:
+        type: 'string'
+        default: ''
 
 jobs:
   hugo-workflow:
@@ -128,4 +131,13 @@ jobs:
     - name: Deploy to AWS 🌤️
       if: ${{ inputs.deploy == true }}
       run: npx --package @gauntface/cli gauntface aws s3 deploy-static-site --directory="./hugo-site/public/" --bucket_name="${{ inputs.s3_bucket_name }}" --delete_exclude="generated/*"
+      shell: bash
+
+    - name: Invalidate CloudFront Cache ☁️
+      if: ${{ inputs.deploy == true && inputs.cloudfront_distribution_id != '' }}
+      env:
+        DISTRIBUTION_ID: ${{ inputs.cloudfront_distribution_id }}
+      run: |
+        INVALIDATION_ID=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text)
+        aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION_ID"
       shell: bash

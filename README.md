@@ -47,4 +47,6 @@ jobs:
     with:
       deploy: true
       s3_bucket_name: <S3 Bucket Name Here>
+      # Optional: invalidates this CloudFront distribution after the deploy.
+      cloudfront_distribution_id: <CloudFront Distribution ID Here>
 ```
